@@ -1601,12 +1601,18 @@ public enum AdType {
     }
     public var countdown: Swift.Int
     public var layoutAxis: VLPlayerLib.VLPlayer.AutoPlayOptions.LayoutAxis
-    public init(countdown: Swift.Int = 10, layoutAxis: VLPlayerLib.VLPlayer.AutoPlayOptions.LayoutAxis = .horizontal)
+    public var nextContentPrefetchLeadTime: Foundation.TimeInterval
+    public var showsUpNextCard: Swift.Bool
+    public var upNextCardLeadTime: Foundation.TimeInterval
+    public init(countdown: Swift.Int = 10, layoutAxis: VLPlayerLib.VLPlayer.AutoPlayOptions.LayoutAxis = .horizontal, showsUpNextCard: Swift.Bool = true, upNextCardLeadTime: Foundation.TimeInterval = 5, nextContentPrefetchLeadTime: Foundation.TimeInterval = 120)
   }
   public enum AutoPlayConfiguration {
     case disabled
     case `default`(options: VLPlayerLib.VLPlayer.AutoPlayOptions = AutoPlayOptions(), theme: VLPlayerLib.VLPlayer.AutoPlayTheme = AutoPlayTheme())
-    case custom(view: UIKit.UIView)
+    case custom(view: UIKit.UIView, options: VLPlayerLib.VLPlayer.AutoPlayOptions = AutoPlayOptions())
+    public var options: VLPlayerLib.VLPlayer.AutoPlayOptions {
+      get
+    }
   }
   public struct AutoPlayTheme {
     public var title: VLPlayerLib.VLPlayer.LabelStyle
