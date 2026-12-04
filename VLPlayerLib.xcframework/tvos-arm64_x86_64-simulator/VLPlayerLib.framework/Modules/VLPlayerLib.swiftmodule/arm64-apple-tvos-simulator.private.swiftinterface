@@ -499,7 +499,7 @@ public struct PlayerControlsConfig {
     public let headWidth: CoreFoundation.CGFloat
     public let showsFocusBorder: Swift.Bool?
     #if compiler(>=5.3) && $NonescapableTypes
-    public init(barHeight: CoreFoundation.CGFloat = 12, headHeight: CoreFoundation.CGFloat = 28, headWidth: CoreFoundation.CGFloat = 8, showsFocusBorder: Swift.Bool? = nil)
+    public init(barHeight: CoreFoundation.CGFloat = 12, headHeight: CoreFoundation.CGFloat = 24, headWidth: CoreFoundation.CGFloat = 9, showsFocusBorder: Swift.Bool? = nil)
     #endif
   }
   public enum TitleControlConfiguration {
@@ -732,9 +732,18 @@ extension VLPlayerLib.VLPlayer {
   public struct PlayerControlsViewThemeConfiguration {
     public init(style: VLPlayerLib.VLPlayer.PlayerControlsViewStyle = PlayerControlsViewStyle(), textContent: VLPlayerLib.VLPlayer.PlayerControlsViewTextContent = PlayerControlsViewTextContent(), playerControlsConfig: VLPlayerLib.PlayerControlsConfig = PlayerControlsConfig())
   }
+  public enum SliderThumbStyle {
+    case round
+    case vertical
+    public static func == (a: VLPlayerLib.VLPlayer.SliderThumbStyle, b: VLPlayerLib.VLPlayer.SliderThumbStyle) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
   public struct PlayerControlsViewStyle {
     #if compiler(>=5.3) && $NonescapableTypes
-    public init(buttonTextColor: UIKit.UIColor = .red, buttonBackgroundColor: UIKit.UIColor = .blue, backgroundColor: UIKit.UIColor = .green, sliderColor: UIKit.UIColor = UIColor.fromHex("#ABAAAC"), sliderProgressColor: UIKit.UIColor = UIColor.fromHex("#686768"), smallScreenBorderColor: UIKit.UIColor = .white, fullScreenBorderColor: UIKit.UIColor = .clear, captionsOnOffStatusColor: UIKit.UIColor = .white, gradientConfig: VLPlayerLib.VLPlayer.GradientConfig = GradientConfig(), liveButtonBackgroundColor: UIKit.UIColor? = nil, liveButtonTextColor: UIKit.UIColor? = nil, liveIndicatorColor: UIKit.UIColor? = nil)
+    public init(buttonTextColor: UIKit.UIColor = .red, buttonBackgroundColor: UIKit.UIColor = .blue, backgroundColor: UIKit.UIColor = .green, sliderColor: UIKit.UIColor = UIColor.fromHex("#ABAAAC"), sliderProgressColor: UIKit.UIColor = UIColor.fromHex("#686768"), smallScreenBorderColor: UIKit.UIColor = .white, fullScreenBorderColor: UIKit.UIColor = .clear, captionsOnOffStatusColor: UIKit.UIColor = .white, gradientConfig: VLPlayerLib.VLPlayer.GradientConfig = GradientConfig(), liveButtonBackgroundColor: UIKit.UIColor? = nil, liveButtonTextColor: UIKit.UIColor? = nil, liveIndicatorColor: UIKit.UIColor? = nil, sliderThumbStyle: VLPlayerLib.VLPlayer.SliderThumbStyle? = nil)
     #endif
   }
   public struct GradientConfig {
@@ -1998,6 +2007,7 @@ public struct AdWindow : Swift.Equatable {
   #endif
   final public func seekComplete(target: Swift.Double, isVideoEnded: Swift.Bool = false)
   final public func goLive()
+  final public func pingSchedulePosition(forStream t: Swift.Double) -> Swift.Double
 }
 public func secondsSinceMidnightUTC(_ now: Foundation.Date = Date()) -> Swift.Int
 @_hasMissingDesignatedInitializers final public class PlayheadTrackerPool {
@@ -2271,6 +2281,8 @@ extension VLPlayerLib.PlayerControlsConfig.SkipConfig : Swift.Equatable {}
 extension VLPlayerLib.PlayerControlsConfig.SkipConfig : Swift.Hashable {}
 extension VLPlayerLib.VideoSourceType : Swift.Equatable {}
 extension VLPlayerLib.VideoSourceType : Swift.Hashable {}
+extension VLPlayerLib.VLPlayer.SliderThumbStyle : Swift.Equatable {}
+extension VLPlayerLib.VLPlayer.SliderThumbStyle : Swift.Hashable {}
 extension VLPlayerLib.VLPlayerResponse.ContentInfo.CodingKeys : Swift.Equatable {}
 extension VLPlayerLib.VLPlayerResponse.ContentInfo.CodingKeys : Swift.Hashable {}
 extension VLPlayerLib.VLPlayerResponse.ContentInfo.CodingKeys : Swift.RawRepresentable {}
