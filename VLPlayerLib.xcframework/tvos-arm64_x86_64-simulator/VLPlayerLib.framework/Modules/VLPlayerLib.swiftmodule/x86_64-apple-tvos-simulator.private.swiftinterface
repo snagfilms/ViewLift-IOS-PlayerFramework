@@ -1867,7 +1867,7 @@ extension Foundation.NSNotification.Name {
   public static let playerAdDidHideStatusbarOnFullScreen: Foundation.Notification.Name
 }
 public struct FeatureFlags {
-  public init(shouldHideControlsOnMenuPressed: Swift.Bool = false, shouldCreateAudioLanguageOptionIndependently: Swift.Bool = true, shouldHideControlsWhenPaused: Swift.Bool = true, shouldFocusLiveButton: Swift.Bool = true, shouldEnablePlayPauseOnLiveStream: Swift.Bool = false, showTemppassTimer: Swift.Bool = false)
+  public init(shouldHideControlsOnMenuPressed: Swift.Bool = false, shouldCreateAudioLanguageOptionIndependently: Swift.Bool = true, shouldHideControlsWhenPaused: Swift.Bool = true, shouldFocusLiveButton: Swift.Bool = true, shouldEnablePlayPauseOnLiveStream: Swift.Bool = false, showTemppassTimer: Swift.Bool = false, shouldFetchRenditionsAfterPlaybackStart: Swift.Bool = false, isMPPlayingNowEnabled: Swift.Bool = false)
 }
 public class VLAdAssetInfoAnalytics : Swift.Codable {
   public var adId: Swift.String

@@ -395,7 +395,7 @@ public struct PlayerControlsConfig {
     case hide
   }
   #if compiler(>=5.3) && $NonescapableTypes
-  public init(isChromeCastSupported: Swift.Bool = true, isAirPlaySupported: Swift.Bool = true, isPIPSupported: Swift.Bool = true, isSettingsSupported: Swift.Bool = true, isSubTitleSupported: Swift.Bool = true, isSlowMoSupported: Swift.Bool = true, isStartFromBeginningSupported: Swift.Bool = true, playerControlsColor: VLPlayerLib.PlayerControlsColor? = nil)
+  public init(isChromeCastSupported: Swift.Bool = true, isAirPlaySupported: Swift.Bool = true, isPIPSupported: Swift.Bool = true, isSettingsSupported: Swift.Bool = true, isSubTitleSupported: Swift.Bool = true, isSlowMoSupported: Swift.Bool = true, isPlaybackOptionSupported: Swift.Bool = false, isAirPlayPlaceholderSupported: Swift.Bool = false, isVolumeSliderSupported: Swift.Bool = false, playerControlsColor: VLPlayerLib.PlayerControlsColor? = nil)
   #endif
 }
 public class VLTVProviderInfoAnalytics : Swift.Codable {
@@ -572,7 +572,7 @@ public protocol CustomPlayerSkinProtocol : UIKit.UIView {
   func updatePlayButton()
 }
 public struct FeatureFlags {
-  public init(shouldContinuePlaybackOnScreenLock: Swift.Bool = false, shouldHandleOrientation: Swift.Bool = false, isMPPlayingNowEnabled: Swift.Bool = false, isChromeCastEnabled: Swift.Bool = false, showTemppassTimer: Swift.Bool = false)
+  public init(shouldContinuePlaybackOnScreenLock: Swift.Bool = false, shouldHandleOrientation: Swift.Bool = false, isMPPlayingNowEnabled: Swift.Bool = false, isChromeCastEnabled: Swift.Bool = false, isPlaybackOptionSupported: Swift.Bool = false, showTemppassTimer: Swift.Bool = false, shouldFetchRenditionsAfterPlaybackStart: Swift.Bool = false)
 }
 extension VLPlayerLib.VLPlayer {
   public func startSessionAnalytics(excludingClients: [Swift.String] = [])
