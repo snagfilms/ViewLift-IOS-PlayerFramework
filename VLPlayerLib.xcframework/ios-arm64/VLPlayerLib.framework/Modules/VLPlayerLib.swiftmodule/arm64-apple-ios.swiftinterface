@@ -1380,6 +1380,7 @@ extension VLPlayerLib.VLPlayer {
   public func isPlayerDestroyed() -> Swift.Bool?
   @objc dynamic open func setNextVideo(videoId: Swift.String, adTag: Swift.String?)
   @objc dynamic open func playNextVideo(videoId: Swift.String?, vlToken: Swift.String?, adTag: Swift.String?, isSuccess: @escaping (_ isSuccess: Swift.Bool) -> Swift.Void)
+  @objc dynamic open func setFreePreviewMode(_ isOn: Swift.Bool)
   public func updateNextPlaybackList(_ list: VLPlayerLib.VLPlayer.PlaybackList?)
   public func isAutoPlay() -> Swift.Bool?
   @objc dynamic open func shouldPlayMuted(isMuted: Swift.Bool)
