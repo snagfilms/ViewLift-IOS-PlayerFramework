@@ -879,6 +879,10 @@ typedef SWIFT_ENUM(NSInteger, AutoPlayNextSource, open) {
 - (void)allowPlayerLayerBoundsToResetWithValue:(BOOL)value;
 - (void)setNextVideoWithVideoId:(NSString * _Nonnull)videoId adTag:(NSString * _Nullable)adTag;
 - (void)playNextVideoWithVideoId:(NSString * _Nullable)videoId vlToken:(NSString * _Nullable)vlToken adTag:(NSString * _Nullable)adTag isSuccess:(void (^ _Nonnull)(BOOL))isSuccess;
+/// Free-preview mode for the item now playing: hides seek, ±10 s, settings, captions,
+/// PiP, Chromecast and AirPlay. <code>setSource</code> sets it once per player; call this when the
+/// item changes in place (AutoPlay / <code>playNextVideo</code>).
+- (void)setFreePreviewMode:(BOOL)isOn;
 /// important:
 ///
 /// Method - Used to mute video
