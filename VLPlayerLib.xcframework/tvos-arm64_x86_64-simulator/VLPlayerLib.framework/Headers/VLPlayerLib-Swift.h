@@ -626,6 +626,12 @@ typedef SWIFT_ENUM(NSInteger, AutoPlayNextSource, open) {
 - (void)setPlayerFitToSmallScreenWithFrame:(CGRect)frame;
 - (void)updatePlayerFrameForMultiView:(CGRect)frame isFullScreen:(BOOL)isFullScreen;
 - (void)goFullScreen:(BOOL)isFullScreen;
+/// Same path as tapping the FS / small-screen <em>control</em>: updates
+/// <code>isFullScreenIpad</code> and runs <code>fullScreenTapped</code> when player fit must change.
+/// Use from the host for intentional leave/enter (e.g. ListBar → push) so SDK
+/// skin state matches a real control tap. Prefer this over <code>goFullScreen</code>
+/// when default SwiftUI controls are active.
+- (void)setFullscreenFromControls:(BOOL)isFullScreen;
 - (void)removeFullScreenWithWithoutAnyUpdate:(BOOL)withoutAnyUpdate;
 /// important:
 ///
@@ -1790,6 +1796,12 @@ typedef SWIFT_ENUM(NSInteger, AutoPlayNextSource, open) {
 - (void)setPlayerFitToSmallScreenWithFrame:(CGRect)frame;
 - (void)updatePlayerFrameForMultiView:(CGRect)frame isFullScreen:(BOOL)isFullScreen;
 - (void)goFullScreen:(BOOL)isFullScreen;
+/// Same path as tapping the FS / small-screen <em>control</em>: updates
+/// <code>isFullScreenIpad</code> and runs <code>fullScreenTapped</code> when player fit must change.
+/// Use from the host for intentional leave/enter (e.g. ListBar → push) so SDK
+/// skin state matches a real control tap. Prefer this over <code>goFullScreen</code>
+/// when default SwiftUI controls are active.
+- (void)setFullscreenFromControls:(BOOL)isFullScreen;
 - (void)removeFullScreenWithWithoutAnyUpdate:(BOOL)withoutAnyUpdate;
 /// important:
 ///
