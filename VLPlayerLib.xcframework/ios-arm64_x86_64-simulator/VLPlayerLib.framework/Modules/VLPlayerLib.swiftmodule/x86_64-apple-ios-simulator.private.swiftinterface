@@ -1342,6 +1342,7 @@ extension VLPlayerLib.VLPlayer {
   @objc dynamic open func setPlayerFitToSmallScreen(frame: CoreFoundation.CGRect)
   @objc dynamic open func updatePlayerFrameForMultiView(_ frame: CoreFoundation.CGRect, isFullScreen: Swift.Bool)
   @objc dynamic open func goFullScreen(_ isFullScreen: Swift.Bool)
+  @objc dynamic open func setFullscreenFromControls(_ isFullScreen: Swift.Bool)
   @objc dynamic open func removeFullScreen(withoutAnyUpdate: Swift.Bool = false)
   @objc dynamic open func seekTo(seconds: Swift.Double)
   @objc dynamic open func checkVideoPlayState(state: Swift.Bool = true)
