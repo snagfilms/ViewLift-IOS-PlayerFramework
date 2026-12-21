@@ -404,6 +404,13 @@ SWIFT_CLASS("_TtC11VLPlayerLib8VLPlayer")
 - (void)updateAppMacros:(NSDictionary<NSString *, NSString *> * _Nonnull)macros;
 @end
 
+typedef SWIFT_ENUM(NSInteger, PlayingState, open) {
+  PlayingStatePlaying = 0,
+  PlayingStatePaused = 1,
+  PlayingStateBuffering = 2,
+  PlayingStateUnknown = 3,
+};
+
 @interface VLPlayer (SWIFT_EXTENSION(VLPlayerLib))
 /// Turns console logging of the documented tvOS accessibility identifiers on or off.
 /// Logging stays off until the app enables it.
@@ -444,6 +451,8 @@ SWIFT_CLASS("_TtC11VLPlayerLib8VLPlayer")
 ///   </li>
 /// </ul>
 - (void)seekToSeconds:(double)seconds;
+- (NSString * _Nullable)getStreamID SWIFT_WARN_UNUSED_RESULT;
+- (NSString * _Nullable)getGeneratedURL SWIFT_WARN_UNUSED_RESULT;
 - (void)seekToSeconds:(double)seconds completion:(void (^ _Nullable)(void))completion;
 - (double)getCurrentPlaybackTime SWIFT_WARN_UNUSED_RESULT;
 - (double)getChapterEndTimeWithCurrentTime:(double)currentTime SWIFT_WARN_UNUSED_RESULT;
@@ -861,7 +870,7 @@ SWIFT_PROTOCOL("_TtP11VLPlayerLib21VideoPlaybackDelegate_")
 ///
 /// Delgate method - Called when law latency player is ready
 - (void)lowLatencyPlayerLoaded;
-- (void)playerStateChangedWithState:(NSString * _Nonnull)state;
+- (void)playerStateChangedWithState:(NSString * _Nonnull)state SWIFT_DEPRECATED_MSG("Use playbackStateDidChange(state:) instead, which passes a strongly-typed VLPlayer.PlayingState instead of a raw String.");
 /// important:
 ///
 /// Delgate method - Called when bitmovin player is ready
@@ -894,6 +903,7 @@ SWIFT_PROTOCOL("_TtP11VLPlayerLib21VideoPlaybackDelegate_")
 - (void)avPlayerControllerInstance:(AVPlayerViewController * _Nonnull)avPlayerControllerInstance;
 - (void)airplayConnectionWithChanged:(BOOL)status;
 - (void)hideTempPassTimerAndReloadPlayer;
+- (void)playbackStateDidChangeWithState:(enum PlayingState)state;
 @end
 
 #endif

@@ -422,6 +422,7 @@ public protocol VideoPlayerDataSource : AnyObject {
   @objc optional func pictureInPictureDidFailedToStart(error: VLPlayerLib.VLError, playerTag: Swift.String)
   @objc optional func onLoadingChanged(isLoading: Swift.Bool)
   @objc optional func lowLatencyPlayerLoaded()
+  @available(*, deprecated, message: "Use playbackStateDidChange(state:) instead, which passes a strongly-typed VLPlayer.PlayingState instead of a raw String.")
   @objc optional func playerStateChanged(state: Swift.String)
   @objc optional func bitMovinPlayerLoaded()
   @objc optional func isSubtitlesEmbeddedInUrlChanged(isEmbedded: Swift.Bool)
@@ -437,6 +438,7 @@ public protocol VideoPlayerDataSource : AnyObject {
   @objc optional func avPlayerControllerInstance(_ avPlayerControllerInstance: AVKit.AVPlayerViewController)
   @objc optional func airplayConnection(changed status: Swift.Bool)
   @objc optional func hideTempPassTimerAndReloadPlayer()
+  @objc optional func playbackStateDidChange(state: VLPlayerLib.VLPlayer.PlayingState)
 }
 public protocol ServerSideAdTrackingDelegate : AnyObject {
   func serverSideAdTrackingEvents(trackingEventType: VLPlayerLib.VLPlayer.AdsEventType, eventTrackingProperties: [Swift.String : Any])
@@ -508,7 +510,7 @@ public struct PlayerControlsConfig {
     case hide
   }
   #if compiler(>=5.3) && $NonescapableTypes
-  public init(isSettingsSupported: Swift.Bool = true, isSubTitleSupported: Swift.Bool = true, isSlowMoSupported: Swift.Bool = true, isStartFromBeginningSupported: Swift.Bool = true, isCaptionsOnOffTextSupported: Swift.Bool = true, remoteSeekSupport: VLPlayerLib.PlayerControlsConfig.RemoteSeekSupport = .both(skip: SkipConfig.dynamic), scrubberHoverStyle: VLPlayerLib.PlayerControlsConfig.ScrubberHoverStyle? = nil, isPlayPauseSupported: Swift.Bool = false, isAddCustomViewsSupported: Swift.Bool = true, verticalThreshold: Swift.Int = 500, titleControlConfiguration: VLPlayerLib.PlayerControlsConfig.TitleControlConfiguration = .default, playerControlsColor: VLPlayerLib.PlayerControlsColor? = nil)
+  public init(isSettingsSupported: Swift.Bool = true, isSubTitleSupported: Swift.Bool = true, isSlowMoSupported: Swift.Bool = true, isStartFromBeginningSupported: Swift.Bool = true, isCaptionsOnOffTextSupported: Swift.Bool = true, remoteSeekSupport: VLPlayerLib.PlayerControlsConfig.RemoteSeekSupport = .both(skip: SkipConfig.dynamic), scrubberHoverStyle: VLPlayerLib.PlayerControlsConfig.ScrubberHoverStyle? = nil, isPlayPauseSupported: Swift.Bool = false, isAddCustomViewsSupported: Swift.Bool = true, verticalThreshold: Swift.Int = 500, titleControlConfiguration: VLPlayerLib.PlayerControlsConfig.TitleControlConfiguration = .default, isScheduleButtonSupported: Swift.Bool = true, playerControlsColor: VLPlayerLib.PlayerControlsColor? = nil)
   #endif
 }
 public enum VideoSourceType {
@@ -576,6 +578,15 @@ extension VLPlayerLib.VLPlayer {
   @objc dynamic open func removeFullScreen(withoutAnyUpdate: Swift.Bool = false)
   @objc dynamic open func seekTo(seconds: Swift.Double)
   #if compiler(>=5.3) && $NonescapableTypes
+  @objc dynamic open func getStreamID() -> Swift.String?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  @objc dynamic open func getGeneratedURL() -> Swift.String?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func getEPGSupportModel() -> VLPlayerLib.EPGSupportModel?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
   @objc dynamic open func seekTo(seconds: Swift.Double, completion: (() -> Swift.Void)? = nil)
   #endif
   public func setChapterCueConfig(_ config: VLPlayerLib.VLPlayer.ChapterCueConfig)
@@ -591,6 +602,7 @@ extension VLPlayerLib.VLPlayer {
   #if compiler(>=5.3) && $NonescapableTypes
   public func getCurrentTime() -> Swift.Double?
   #endif
+  public func freezeLiveEdge()
   #if compiler(>=5.3) && $NonescapableTypes
   public func getAVAssetsItemLength() -> Swift.Double?
   #endif
@@ -618,6 +630,12 @@ extension VLPlayerLib.VLPlayer {
   #endif
   #if compiler(>=5.3) && $NonescapableTypes
   public func getSecondsBehindLive() -> Swift.Double?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func getPlaybackTimestampInMilliseconds() -> Swift.Double?
+  #endif
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func isPlayerDestroyed() -> Swift.Bool?
   #endif
   #if compiler(>=5.3) && $NonescapableTypes
   @objc dynamic open func setNextVideo(videoId: Swift.String, adTag: Swift.String?)
@@ -1125,6 +1143,8 @@ extension VLPlayerLib.VLContentInfoAnalytics {
   public var asDictionary: [Swift.String : Any] {
     get
   }
+  public static func from(dictionary: [Swift.String : Any]) -> VLPlayerLib.VLContentInfoAnalytics
+  convenience public init(from dict: [Swift.String : Any])
 }
 public enum VLPlayerAnalyticsNotificationKeys {
   public static let excludedAnalyticsClients: Swift.String
@@ -1458,10 +1478,26 @@ public protocol PlayerSSEDelegate : AnyObject {
     public let endSubtitle: Swift.String
     public init(timerTextColor: UIKit.UIColor = .white, titleTextColor: UIKit.UIColor = .white, subtitleTextColor: UIKit.UIColor = .white, backgroundColor: UIKit.UIColor = .clear, overlayColor: UIKit.UIColor = .black, titleFont: UIKit.UIFont = .systemFont(ofSize: 14, weight: .bold), timerFont: UIKit.UIFont = .monospacedDigitSystemFont(ofSize: 32, weight: .bold), subtitleFont: UIKit.UIFont = .systemFont(ofSize: 12), startTitle: Swift.String = "Event starts in", endTitle: Swift.String = "Event Ended", endSubtitle: Swift.String = "This content is no longer available.")
   }
+  @objc public enum PlayingState : Swift.Int {
+    case playing
+    case paused
+    case buffering
+    case unknown
+    #if compiler(>=5.3) && $NonescapableTypes
+    public init?(rawValue: Swift.Int)
+    #endif
+    public typealias RawValue = Swift.Int
+    public var rawValue: Swift.Int {
+      get
+    }
+  }
   public func checkClosedCaption() -> Swift.Bool
   @objc override dynamic public init()
   public init(playerType: VLPlayerLib.VLPlayerType)
   public func setAnalyticsInfo(mediaAnalyticsInfo: VLPlayerLib.MediaAnalyticsInfo)
+  #if compiler(>=5.3) && $NonescapableTypes
+  public func setAnalyticsModel(_ analyticsModel: VLPlayerLib.AnalyticsModel?)
+  #endif
   #if compiler(>=5.3) && $NonescapableTypes
   public func setEntitlement(data: VLPlayerLib.VLPlayer.EntitlementData?, screenResolution: VLPlayerLib.VLPlayer.ResolutionType? = nil, isBitMovinPlayer: Swift.Bool? = nil, isLowLatency: Swift.Bool? = nil, userID: Swift.String? = nil, streamSwitchHandler: VLPlayerLib.StreamSwitchHandler? = nil, epgProgram: VLPlayerLib.VLEPGProgramDetails? = nil, customBeaconParameter: VLPlayerLib.VLPlayer.VLBeaconCustomParameters? = nil)
   #endif
@@ -1480,13 +1516,13 @@ public protocol PlayerSSEDelegate : AnyObject {
   #endif
   #if compiler(>=5.3) && $NonescapableTypes
   @available(*, deprecated, message: "Deprecated. Use setSource(type:customControlsView:playerFeaturesSupported:isSuccess:) or setSource(type:apiConfigEndPoint:vlPlayerTag:customControlsView:...isSuccess:) instead.")
-  open func setSource(vlToken: Swift.String, vlAPIEndPoint: Swift.String, apiConfigEndPoint: Swift.String? = nil, vlBeaconEndPoint: Swift.String? = nil, videoID: Swift.String, vlPlayerTag: Swift.String, customControlsView: UIKit.UIView? = nil, adUrl: Swift.String? = nil, playerProgressInterval: Swift.Int? = nil, images: (leftImage: UIKit.UIImage, rightImage: UIKit.UIImage?)? = nil, playerFeaturesSupported: VLPlayerLib.VLPlayer.VLPlayerFeatureSupported!, nextPlaybackList: VLPlayerLib.VLPlayer.PlaybackList? = nil, displayType: VLPlayerLib.VLPlayer.PlayerDisplayType? = nil, location: (lat: Swift.String, long: Swift.String)? = nil, epgProgramDetails: VLPlayerLib.VLEPGProgramDetails? = nil, nearestServerPlayerBaseURL: Swift.String? = nil, captureWatchHistoryEvent: Swift.Bool = false, streamSwitchHandler: VLPlayerLib.StreamSwitchHandler? = nil, muxEnvironmentKey: Swift.String? = nil, deviceModel: Swift.String? = nil, tveProviderInfo: VLPlayerLib.TVEProviderInfo?, adsViewConfiguration: VLPlayerLib.AdsViewConfiguration? = nil, adobePlayerTempPass: Swift.String? = nil, shouldSwitchStream: Swift.Bool? = true, goToTime: Swift.Double? = nil, resumeTime: Swift.Double? = nil, startFromBeginning: Swift.Bool = false, userConsent: Swift.Bool = true, analyticsModel: VLPlayerLib.AnalyticsModel? = nil, genericMessages: [Swift.String : Swift.String] = [:], brandName: Swift.String, networkName: Swift.String? = nil, isSuccess: @escaping (_ isSuccess: Swift.Bool, _ playerView: UIKit.UIView?, _ contentResponse: Swift.Dictionary<Swift.String, Swift.AnyObject>?) -> Swift.Void)
+  open func setSource(vlToken: Swift.String, vlAPIEndPoint: Swift.String, apiConfigEndPoint: Swift.String? = nil, vlBeaconEndPoint: Swift.String? = nil, videoID: Swift.String, vlPlayerTag: Swift.String, customControlsView: UIKit.UIView? = nil, adUrl: Swift.String? = nil, playerProgressInterval: Swift.Int? = nil, images: (leftImage: UIKit.UIImage, rightImage: UIKit.UIImage?)? = nil, playerFeaturesSupported: VLPlayerLib.VLPlayer.VLPlayerFeatureSupported!, nextPlaybackList: VLPlayerLib.VLPlayer.PlaybackList? = nil, displayType: VLPlayerLib.VLPlayer.PlayerDisplayType? = nil, location: (lat: Swift.String, long: Swift.String)? = nil, epgProgramDetails: VLPlayerLib.VLEPGProgramDetails? = nil, nearestServerPlayerBaseURL: Swift.String? = nil, captureWatchHistoryEvent: Swift.Bool = false, streamSwitchHandler: VLPlayerLib.StreamSwitchHandler? = nil, muxEnvironmentKey: Swift.String? = nil, deviceModel: Swift.String? = nil, tveProviderInfo: VLPlayerLib.TVEProviderInfo?, adsViewConfiguration: VLPlayerLib.AdsViewConfiguration? = nil, adobePlayerTempPass: Swift.String? = nil, shouldSwitchStream: Swift.Bool? = true, goToTime: Swift.Double? = nil, resumeTime: Swift.Double? = nil, startFromBeginning: Swift.Bool = false, userConsent: Swift.Bool = true, analyticsModel: VLPlayerLib.AnalyticsModel? = nil, genericMessages: [Swift.String : Swift.String] = [:], brandName: Swift.String, networkName: Swift.String? = nil, additionalEntitlementHeaders: [Swift.String : Swift.String]? = nil, isSuccess: @escaping (_ isSuccess: Swift.Bool, _ playerView: UIKit.UIView?, _ contentResponse: Swift.Dictionary<Swift.String, Swift.AnyObject>?) -> Swift.Void)
   #endif
   #if compiler(>=5.3) && $NonescapableTypes
-  open func setSource(type: VLPlayerLib.VLPlayer.PlaybackSourceType, customControlsView: UIKit.UIView? = nil, playerFeaturesSupported: VLPlayerLib.VLPlayer.VLPlayerFeatureSupported, vlPlayerTag: Swift.String = "1", brandName: Swift.String, customBeaconParameter: VLPlayerLib.VLPlayer.VLBeaconCustomParameters? = nil, isSuccess: @escaping (_ isSuccess: Swift.Bool, _ playerView: UIKit.UIView?, _ contentResponse: Swift.Dictionary<Swift.String, Swift.AnyObject>?) -> Swift.Void)
+  open func setSource(type: VLPlayerLib.VLPlayer.PlaybackSourceType, customControlsView: UIKit.UIView? = nil, playerFeaturesSupported: VLPlayerLib.VLPlayer.VLPlayerFeatureSupported, vlPlayerTag: Swift.String = "1", brandName: Swift.String, customBeaconParameter: VLPlayerLib.VLPlayer.VLBeaconCustomParameters? = nil, additionalEntitlementHeaders: [Swift.String : Swift.String]? = nil, isSuccess: @escaping (_ isSuccess: Swift.Bool, _ playerView: UIKit.UIView?, _ contentResponse: Swift.Dictionary<Swift.String, Swift.AnyObject>?) -> Swift.Void)
   #endif
   #if compiler(>=5.3) && $NonescapableTypes
-  open func setSource(type: VLPlayerLib.VLPlayer.PlaybackSourceType, apiConfigEndPoint: Swift.String? = nil, vlPlayerTag: Swift.String = "1", customControlsView: UIKit.UIView? = nil, adUrl: Swift.String? = nil, playerProgressInterval: Swift.Int? = nil, images: (leftImage: UIKit.UIImage, rightImage: UIKit.UIImage?)? = nil, playerFeaturesSupported: VLPlayerLib.VLPlayer.VLPlayerFeatureSupported!, nextPlaybackList: VLPlayerLib.VLPlayer.PlaybackList? = nil, displayType: VLPlayerLib.VLPlayer.PlayerDisplayType? = nil, location: (lat: Swift.String, long: Swift.String)? = nil, epgProgramDetails: VLPlayerLib.VLEPGProgramDetails? = nil, nearestServerPlayerBaseURL: Swift.String? = nil, captureWatchHistoryEvent: Swift.Bool = false, isBitMovinPlayer: Swift.Bool? = false, streamSwitchHandler: VLPlayerLib.StreamSwitchHandler? = nil, muxEnvironmentKey: Swift.String? = nil, isCustomAdViewEnabled: Swift.Bool? = false, tveProviderInfo: VLPlayerLib.TVEProviderInfo? = nil, adsConfiguration: VLPlayerLib.AdsViewConfiguration? = nil, brandName: Swift.String, customBeaconParameter: VLPlayerLib.VLPlayer.VLBeaconCustomParameters? = nil, isSuccess: @escaping (_ isSuccess: Swift.Bool, _ playerView: UIKit.UIView?, _ contentResponse: Swift.Dictionary<Swift.String, Swift.AnyObject>?) -> Swift.Void)
+  open func setSource(type: VLPlayerLib.VLPlayer.PlaybackSourceType, apiConfigEndPoint: Swift.String? = nil, vlPlayerTag: Swift.String = "1", customControlsView: UIKit.UIView? = nil, adUrl: Swift.String? = nil, playerProgressInterval: Swift.Int? = nil, images: (leftImage: UIKit.UIImage, rightImage: UIKit.UIImage?)? = nil, playerFeaturesSupported: VLPlayerLib.VLPlayer.VLPlayerFeatureSupported!, nextPlaybackList: VLPlayerLib.VLPlayer.PlaybackList? = nil, displayType: VLPlayerLib.VLPlayer.PlayerDisplayType? = nil, location: (lat: Swift.String, long: Swift.String)? = nil, epgProgramDetails: VLPlayerLib.VLEPGProgramDetails? = nil, nearestServerPlayerBaseURL: Swift.String? = nil, captureWatchHistoryEvent: Swift.Bool = false, isBitMovinPlayer: Swift.Bool? = false, streamSwitchHandler: VLPlayerLib.StreamSwitchHandler? = nil, muxEnvironmentKey: Swift.String? = nil, isCustomAdViewEnabled: Swift.Bool? = false, tveProviderInfo: VLPlayerLib.TVEProviderInfo? = nil, adsConfiguration: VLPlayerLib.AdsViewConfiguration? = nil, brandName: Swift.String, customBeaconParameter: VLPlayerLib.VLPlayer.VLBeaconCustomParameters? = nil, additionalEntitlementHeaders: [Swift.String : Swift.String]? = nil, isSuccess: @escaping (_ isSuccess: Swift.Bool, _ playerView: UIKit.UIView?, _ contentResponse: Swift.Dictionary<Swift.String, Swift.AnyObject>?) -> Swift.Void)
   #endif
   open func setWatchHistoryEnabledForPartner(_ value: Swift.Bool)
   @objc open func updateAppMacros(_ macros: [Swift.String : Swift.String])
@@ -1541,11 +1577,8 @@ extension VLPlayerLib.VLPlayer {
   }
   public struct VLPlayerFeatureSupported {
     #if compiler(>=5.3) && $NonescapableTypes
-    public init(appMacrosList: [Swift.String : Swift.String]? = [:], fullScreenOnly: Swift.Bool = false, verticalVideo: Swift.Bool? = false, isCustomLoaderAdded: Swift.Bool = false, shouldStartPictureInPictureInline: Swift.Bool = false, autoPlayEnabled: Swift.Bool = true, loopVideoPlayback: Swift.Bool = false, mutePlayback: Swift.Bool = false, shouldPlayVideoInitially: Swift.Bool = true, clientSideAdTrackingDetails: VLPlayerLib.VLPlayer.VLClientSideAdTrackingDetails? = nil, chromecastCustomReceiver: Swift.String? = nil, playerResponseRequired: Swift.Bool = true, showPlayerControlAlways: Swift.Bool = false, playAudioOnly: Swift.Bool? = false, epgSupportModel: VLPlayerLib.EPGSupportModel? = nil, tapToPause: Swift.Bool = false, controlsVisibility: VLPlayerLib.VLPlayer.ControlsVisibility = .auto, payWallConfiguration: VLPlayerLib.VLPlayer.PayWallConfiguration? = nil, playerControlsViewConfiguration: VLPlayerLib.VLPlayer.PlayerControlsViewConfiguration? = nil, autoPlayConfiguration: VLPlayerLib.VLPlayer.AutoPlayConfiguration? = nil, isTrickPlayEnabled: Swift.Bool = false, isCustomAdViewEnabled: Swift.Bool = false, isServerSideAdTrackingEnabled: Swift.Bool = true, isChapteringCuePointEnable: Swift.Bool = false, playerControlsSkin: VLPlayerLib.VLPlayer.PlayerControlsSkin = .default, chapteringCuePoints: [VLPlayerLib.VLPlayer.ChapteringCuePoint] = [], easeLiveEnabled: Swift.Bool = false, hideAdsView: Swift.Bool = false, preGameStartTime: Swift.Double? = nil, vlBeacon: VLBeaconLib.VLBeacon? = nil, featureFlags: VLPlayerLib.FeatureFlags = FeatureFlags(), playerSSEConfig: VLPlayerLib.VLPlayer.PlayerSSEConfig = .disabled, watchHistoryResumeTime: Swift.Double? = 0, watchHistoryTimeInterval: Swift.Int? = 0, watchHistoryEnabled: Swift.Bool = false, parentalControl: VLPlayerLib.VLParentalControl? = nil, isHarmonicTrackingEnabled: Swift.Bool = false)
+    public init(appMacrosList: [Swift.String : Swift.String]? = [:], fullScreenOnly: Swift.Bool = false, verticalVideo: Swift.Bool? = false, isCustomLoaderAdded: Swift.Bool = false, shouldStartPictureInPictureInline: Swift.Bool = false, autoPlayEnabled: Swift.Bool = true, loopVideoPlayback: Swift.Bool = false, mutePlayback: Swift.Bool = false, shouldPlayVideoInitially: Swift.Bool = true, chromecastCustomReceiver: Swift.String? = nil, playerResponseRequired: Swift.Bool = true, playAudioOnly: Swift.Bool? = false, epgSupportModel: VLPlayerLib.EPGSupportModel? = nil, tapToPause: Swift.Bool = false, controlsVisibility: VLPlayerLib.VLPlayer.ControlsVisibility = .auto, payWallConfiguration: VLPlayerLib.VLPlayer.PayWallConfiguration? = nil, playerControlsViewConfiguration: VLPlayerLib.VLPlayer.PlayerControlsViewConfiguration? = nil, autoPlayConfiguration: VLPlayerLib.VLPlayer.AutoPlayConfiguration? = nil, isTrickPlayEnabled: Swift.Bool = false, isCustomAdViewEnabled: Swift.Bool = false, isServerSideAdTrackingEnabled: Swift.Bool = true, isChapteringCuePointEnable: Swift.Bool = false, playerControlsSkin: VLPlayerLib.VLPlayer.PlayerControlsSkin = .default, chapteringCuePoints: [VLPlayerLib.VLPlayer.ChapteringCuePoint] = [], easeLiveEnabled: Swift.Bool = false, hideAdsView: Swift.Bool = false, preGameStartTime: Swift.Double? = nil, vlBeacon: VLBeaconLib.VLBeacon? = nil, featureFlags: VLPlayerLib.FeatureFlags = FeatureFlags(), playerSSEConfig: VLPlayerLib.VLPlayer.PlayerSSEConfig = .disabled, watchHistoryResumeTime: Swift.Double? = 0, watchHistoryTimeInterval: Swift.Int? = 0, watchHistoryEnabled: Swift.Bool = false, parentalControl: VLPlayerLib.VLParentalControl? = nil, isHarmonicTrackingEnabled: Swift.Bool = false)
     #endif
-  }
-  public struct VLClientSideAdTrackingDetails {
-    public init(isClientSideAdTrackingEnabled: Swift.Bool, isWTAEnabled: Swift.Bool)
   }
 }
 extension VLPlayerLib.VLPlayer {
@@ -2086,11 +2119,17 @@ public class VLContentInfoAnalytics : Swift.Codable {
   public var videoplayerurl: Swift.String?
   public var channelName: Swift.String?
   public var subTitle: Swift.String?
+  public var drmEnabled: Swift.Bool?
   public var stationTitle: Swift.String?
   public var advertisingGenre: Swift.String?
   public var digitalAirdate: Swift.String?
   public var tvAirdate: Swift.String?
-  public var drmEnabled: Swift.Bool?
+  public var sport: Swift.String?
+  public var league: Swift.String?
+  public var publisherName: Swift.String?
+  public var fullEpisodeFlag: Swift.String?
+  public var brand: Swift.String?
+  public var dvrWindowLength: Swift.Double?
   public var gameId: Swift.String?
   public var homeTeam: Swift.String?
   public var awayTeam: Swift.String?
@@ -2099,7 +2138,7 @@ public class VLContentInfoAnalytics : Swift.Codable {
   public var userId: Swift.String?
   public var channelId: Swift.String?
   #if compiler(>=5.3) && $NonescapableTypes
-  public init(id: Swift.String? = nil, title: Swift.String? = nil, seriesId: Swift.String? = nil, seriesTitle: Swift.String? = nil, seasonNumber: Swift.Int? = nil, episodeNumber: Swift.Int? = nil, contentType: Swift.String? = nil, genre: Swift.String? = nil, durationInSeconds: Swift.Int? = nil, airDate: Swift.String? = nil, language: Swift.String? = nil, subtitles: Swift.String? = nil, playbackUrl: Swift.String? = nil, playbackType: Swift.String? = nil, playbackPositionInSeconds: Swift.Double? = nil, totalSecondsConsumed: Swift.Double? = nil, streamType: Swift.String? = nil, assetStatus: Swift.String? = nil, bitRate: Swift.String? = nil, bufferCount: Swift.Int? = nil, bufferTimeInSeconds: Swift.Int? = nil, playSource: Swift.String? = nil, castType: Swift.String? = nil, subcategory1: Swift.String? = nil, subcategory2: Swift.String? = nil, adId: Swift.String? = nil, adDayPart: Swift.String? = nil, screenSize: Swift.String? = nil, videostatus: Swift.String? = nil, videodomain: Swift.String? = nil, videotmsid: Swift.String? = nil, videobroadcast: Swift.String? = nil, videoInitiate: Swift.String? = nil, videocliptype: Swift.String? = nil, videonetwork: Swift.String? = nil, isLive: Swift.Bool? = nil, isShortFormContent: Swift.Bool? = false, videocrossdevice: Swift.Bool? = false, endCardCue: Swift.String? = nil, endCardType: Swift.String? = nil, networkType: Swift.String? = nil, researchtitle: Swift.String? = nil, videoleague: Swift.String? = nil, videosponsor: Swift.String? = nil, advertiser: Swift.String? = nil, creativeName: Swift.String? = nil, videosport: Swift.String? = nil, videoplayerurl: Swift.String? = nil, subTitle: Swift.String? = nil, assetId: Swift.String? = nil, videoguid: Swift.String? = nil, programStartTimeMiliSeconds: Swift.Double? = nil, programEndTimeMiliSeconds: Swift.Double? = nil, showTitle: Swift.String? = nil, mediaNetwork: Swift.String? = nil, videoProgram: Swift.String? = nil, stationTitle: Swift.String? = nil, advertisingGenre: Swift.String? = nil, digitalAirdate: Swift.String? = nil, tvAirdate: Swift.String? = nil, channelName: Swift.String? = nil, drmEnabled: Swift.Bool? = false, gameId: Swift.String? = nil, homeTeam: Swift.String? = nil, awayTeam: Swift.String? = nil, gameUrl: Swift.String? = nil, startTime: Swift.String? = nil, userId: Swift.String? = nil, channelId: Swift.String? = nil)
+  public init(id: Swift.String? = nil, title: Swift.String? = nil, seriesId: Swift.String? = nil, seriesTitle: Swift.String? = nil, seasonNumber: Swift.Int? = nil, episodeNumber: Swift.Int? = nil, contentType: Swift.String? = nil, genre: Swift.String? = nil, durationInSeconds: Swift.Int? = nil, airDate: Swift.String? = nil, language: Swift.String? = nil, subtitles: Swift.String? = nil, playbackUrl: Swift.String? = nil, playbackType: Swift.String? = nil, playbackPositionInSeconds: Swift.Double? = nil, totalSecondsConsumed: Swift.Double? = nil, streamType: Swift.String? = nil, assetStatus: Swift.String? = nil, bitRate: Swift.String? = nil, bufferCount: Swift.Int? = nil, bufferTimeInSeconds: Swift.Int? = nil, playSource: Swift.String? = nil, castType: Swift.String? = nil, subcategory1: Swift.String? = nil, subcategory2: Swift.String? = nil, adId: Swift.String? = nil, adDayPart: Swift.String? = nil, screenSize: Swift.String? = nil, videostatus: Swift.String? = nil, videodomain: Swift.String? = nil, videotmsid: Swift.String? = nil, videobroadcast: Swift.String? = nil, videoInitiate: Swift.String? = nil, videocliptype: Swift.String? = nil, videonetwork: Swift.String? = nil, isLive: Swift.Bool? = false, isShortFormContent: Swift.Bool? = false, videocrossdevice: Swift.Bool? = false, endCardCue: Swift.String? = nil, endCardType: Swift.String? = nil, networkType: Swift.String? = nil, researchtitle: Swift.String? = nil, videoleague: Swift.String? = nil, videosponsor: Swift.String? = nil, advertiser: Swift.String? = nil, creativeName: Swift.String? = nil, videosport: Swift.String? = nil, videoplayerurl: Swift.String? = nil, subTitle: Swift.String? = nil, assetId: Swift.String? = nil, videoguid: Swift.String? = nil, programStartTimeMiliSeconds: Swift.Double? = nil, programEndTimeMiliSeconds: Swift.Double? = nil, showTitle: Swift.String? = nil, mediaNetwork: Swift.String? = nil, videoProgram: Swift.String? = nil, channelName: Swift.String? = nil, drmEnabled: Swift.Bool? = false, stationTitle: Swift.String? = nil, advertisingGenre: Swift.String? = nil, digitalAirdate: Swift.String? = nil, tvAirdate: Swift.String? = nil, sport: Swift.String? = nil, league: Swift.String? = nil, publisherName: Swift.String? = nil, fullEpisodeFlag: Swift.String? = "1", brand: Swift.String? = nil, dvrWindowLength: Swift.Double? = nil, gameId: Swift.String? = nil, homeTeam: Swift.String? = nil, awayTeam: Swift.String? = nil, gameUrl: Swift.String? = nil, startTime: Swift.String? = nil, userId: Swift.String? = nil, channelId: Swift.String? = nil)
   #endif
   @objc deinit
   public func encode(to encoder: any Swift.Encoder) throws
@@ -2305,6 +2344,9 @@ extension VLPlayerLib.VLPlayer.ControlsVisibility : Swift.Hashable {}
 extension VLPlayerLib.VLPlayer.TVEErrorCode : Swift.Equatable {}
 extension VLPlayerLib.VLPlayer.TVEErrorCode : Swift.Hashable {}
 extension VLPlayerLib.VLPlayer.TVEErrorCode : Swift.RawRepresentable {}
+extension VLPlayerLib.VLPlayer.PlayingState : Swift.Equatable {}
+extension VLPlayerLib.VLPlayer.PlayingState : Swift.Hashable {}
+extension VLPlayerLib.VLPlayer.PlayingState : Swift.RawRepresentable {}
 extension VLPlayerLib.VLPlayer.PlayerControlsSkin : Swift.Equatable {}
 extension VLPlayerLib.VLPlayer.PlayerControlsSkin : Swift.Hashable {}
 extension VLPlayerLib.VLPlayer.VideoPlayerGravity : Swift.Equatable {}
